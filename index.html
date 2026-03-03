@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌾 Fertilizer Management System — Paddy</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e8f5e9, #f1f8e9, #fff9c4);
+      background-attachment: fixed;
+    }
+
+    /* ========== LOGIN ========== */
+    #loginPage {
+      display: flex;
+      height: 100vh;
+      justify-content: center;
+      align-items: center;
+      background:
+        linear-gradient(rgba(20,60,10,0.60), rgba(40,100,20,0.60)),
+        url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1600')
+        center/cover no-repeat;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #loginPage::before {
+      content: '';
+      position: absolute;
+      width: 420px; height: 420px;
+      background: rgba(100,200,80,0.12);
+      border-radius: 50%;
+      top: -120px; left: -120px;
+      animation: pulse 4s infinite;
+    }
+
+    #loginPage::after {
+      content: '';
+      position: absolute;
+      width: 300px; height: 300px;
+      background: rgba(255,220,50,0.10);
+      border-radius: 50%;
+      bottom: -80px; right: -80px;
+      animation: pulse 5s infinite reverse;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1);   opacity: 0.5; }
+      50%       { transform: scale(1.2); opacity: 1;   }
+    }
+
+    .login-box {
+      position: relative;
+      z-index: 2;
+      background: rgba(255,255,255,0.88);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(80,160,50,0.2);
+      padding: 45px 40px;
+      border-radius: 20px;
+      width: 370px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(30,100,20,0.25);
+    }
+
+    .login-box .icon { font-size: 52px; margin-bottom: 8px; }
+
+    .login-box h2 {
+      color: #1b5e20;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .login-box p {
+      color: #558b2f;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1.5px solid #c5e1a5;
+      background: #f9fbe7;
+      color: #1b5e20;
+      font-size: 14px;
+      outline: none;
+      transition: 0.3s;
+    }
+
+    .login-box input::placeholder { color: #a5c97a; }
+    .login-box input:focus { border-color: #4caf50; background: #fff; }
+
+    .login-box button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #4caf50, #2e7d32);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 4px 15px rgba(46,125,50,0.35);
+    }
+
+    .login-box button:hover {
+      background: linear-gradient(135deg, #388e3c, #1b5e20);
+      transform: translateY(-2px);
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    #mainContent { display: none; }
+
+    header {
+      background:
+        linear-gradient(rgba(27,94,32,0.92), rgba(46,125,50,0.92)),
+        url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1600')
+        center/cover no-repeat;
+      color: white;
+      padding: 18px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 15px rgba(27,94,32,0.3);
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f1f8e9;
+    }
+
+    .header-title span { font-size: 28px; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    #statusBar {
+      font-size: 12px;
+      color: #dcedc8;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.15);
+      color: #f1f8e9;
+      border: 1.5px solid rgba(255,255,255,0.25);
+      padding: 7px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+
+    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    /* ========== LAYOUT ========== */
+    .main-container {
+      padding: 25px;
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 25px;
+      background:
+        linear-gradient(rgba(232,245,233,0.92), rgba(241,248,233,0.92)),
+        url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1600')
+        center/cover fixed;
+    }
+
+    /* ========== METRIC CARDS ========== */
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border: 1px solid #dcedc8;
+      border-radius: 16px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+      box-shadow: 0 4px 16px rgba(46,125,50,0.08);
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(46,125,50,0.15);
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .metric-card.green::before  { background: linear-gradient(90deg, #4caf50, #1b5e20); }
+    .metric-card.orange::before { background: linear-gradient(90deg, #ff9800, #e65100); }
+    .metric-card.purple::before { background: linear-gradient(90deg, #9c27b0, #4a148c); }
+
+    .metric-icon  { font-size: 30px; margin-bottom: 8px; }
+
+    .metric-label {
+      font-size: 11px;
+      color: #7cb87e;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 30px;
+      font-weight: 700;
+      color: #1b5e20;
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      color: #8bc34a;
+      margin-left: 4px;
+    }
+
+    .metric-status {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .status-low    { background: rgba(76,175,80,0.15);  color: #2e7d32; }
+    .status-medium { background: rgba(255,152,0,0.15);  color: #e65100; }
+    .status-high   { background: rgba(244,67,54,0.15);  color: #b71c1c; }
+
+    /* ========== CHART CARDS ========== */
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid #dcedc8;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(46,125,50,0.07);
+    }
+
+    .chart-card h4 {
+      font-size: 13px;
+      color: #558b2f;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    /* ========== NPK BARS ========== */
+    .npk-section {
+      background: #ffffff;
+      border: 1px solid #dcedc8;
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 16px rgba(46,125,50,0.07);
+    }
+
+    .npk-section h4 {
+      font-size: 14px;
+      color: #2e7d32;
+      margin-bottom: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .npk-bars       { display: flex; flex-direction: column; gap: 14px; }
+    .npk-bar-row    { display: flex; align-items: center; gap: 12px; }
+
+    .npk-bar-label {
+      width: 130px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #33691e;
+    }
+
+    .npk-bar-track {
+      flex: 1;
+      height: 14px;
+      background: #f1f8e9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #dcedc8;
+    }
+
+    .npk-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 1s ease;
+    }
+
+    .npk-bar-val {
+      width: 80px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1b5e20;
+      text-align: right;
+    }
+
+    /* ========== RECOMMENDATIONS ========== */
+    .recommendations {
+      background: #ffffff;
+      border: 1px solid #dcedc8;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(46,125,50,0.07);
+      height: fit-content;
+    }
+
+    .recommendations h3 {
+      font-size: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #1b5e20;
+      font-weight: 700;
+    }
+
+    #recommendationList { list-style: none; padding: 0; }
+
+    #recommendationList li {
+      background: #fff8e1;
+      border-left: 3px solid #ff9800;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #5d4037;
+      line-height: 1.6;
+    }
+
+    #recommendationList li.ok {
+      background: #f1f8e9;
+      border-left-color: #4caf50;
+      color: #1b5e20;
+    }
+
+    #recommendationList li.danger {
+      background: #ffebee;
+      border-left-color: #f44336;
+      color: #b71c1c;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 900px) {
+      .main-container { grid-template-columns: 1fr; }
+      .metric-row     { grid-template-columns: repeat(2, 1fr); }
+      .chart-grid     { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div id="loginPage">
+    <div class="login-box">
+      <div class="icon">🌾</div>
+      <h2>Fertilizer Management System</h2>
+      <p>Paddy Field Monitoring · NPK Sensor · ESP32</p>
+      <input type="text"     id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="checkLogin()">🌿 Login</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="mainContent">
+    <header>
+      <div class="header-title">
+        <span>🌾</span> Fertilizer Management System — Paddy Field
+      </div>
+      <div class="header-right">
+        <div id="statusBar">⏳ Connecting...</div>
+        <button class="logout-btn" onclick="logout()">⏻ Logout</button>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <div>
+        <div class="metric-row" id="metricRow"></div>
+
+        <div class="npk-section">
+          <h4>🌱 Live NPK Soil Nutrient Levels</h4>
+          <div class="npk-bars">
+            <div class="npk-bar-row">
+              <div class="npk-bar-label">🟢 Nitrogen (N)</div>
+              <div class="npk-bar-track">
+                <div class="npk-bar-fill" id="barN"
+                  style="width:0%;background:linear-gradient(90deg,#66bb6a,#2e7d32)"></div>
+              </div>
+              <div class="npk-bar-val" id="barNVal">-- mg/kg</div>
+            </div>
+            <div class="npk-bar-row">
+              <div class="npk-bar-label">🟠 Phosphorus (P)</div>
+              <div class="npk-bar-track">
+                <div class="npk-bar-fill" id="barP"
+                  style="width:0%;background:linear-gradient(90deg,#ffa726,#e65100)"></div>
+              </div>
+              <div class="npk-bar-val" id="barPVal">-- mg/kg</div>
+            </div>
+            <div class="npk-bar-row">
+              <div class="npk-bar-label">🟣 Potassium (K)</div>
+              <div class="npk-bar-track">
+                <div class="npk-bar-fill" id="barK"
+                  style="width:0%;background:linear-gradient(90deg,#ab47bc,#4a148c)"></div>
+              </div>
+              <div class="npk-bar-val" id="barKVal">-- mg/kg</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-grid" id="chartGrid"></div>
+      </div>
+
+      <div class="recommendations">
+        <h3>🌿 Fertilizer Recommendations</h3>
+        <ul id="recommendationList">
+          <li class="ok">✅ System starting up...</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ========== LOGIN ========== */
+    const VALID_USERNAME = "Farmer";
+    const VALID_PASSWORD = "paddy@2026";
+
+    function checkLogin() {
+      const u = document.getElementById("username").value.trim();
+      const p = document.getElementById("password").value;
+      if (u === VALID_USERNAME && p === VALID_PASSWORD) {
+        document.getElementById("loginPage").style.display   = "none";
+        document.getElementById("mainContent").style.display = "block";
+        initDashboard();
+      } else {
+        alert("❌ Invalid Username or Password");
+      }
+    }
+
+    function logout() {
+      document.getElementById("mainContent").style.display = "none";
+      document.getElementById("loginPage").style.display   = "flex";
+    }
+
+    /* ========== THINGSPEAK CONFIG ========== */
+    const CHANNEL_ID   = "3284561";
+    const READ_API_KEY = "I3Z4TS695P54EC1G";
+    const RESULTS      = 10;
+    const REFRESH_MS   = 20000;
+
+    const API_URL = `https://api.thingspeak.com/channels/${CHANNEL_ID}/feeds.json?api_key=${READ_API_KEY}&results=${RESULTS}`;
+
+    /* ========== SENSOR CONFIG ========== */
+    const sensors = [
+      { id:"nitrogen",   name:"Nitrogen (N)",   field:"field1", unit:"mg/kg", low:280, high:560, icon:"🟢", color:"green",  maxBar:600 },
+      { id:"phosphorus", name:"Phosphorus (P)", field:"field2", unit:"mg/kg", low:20,  high:50,  icon:"🟠", color:"orange", maxBar:100 },
+      { id:"potassium",  name:"Potassium (K)",  field:"field3", unit:"mg/kg", low:110, high:280, icon:"🟣", color:"purple", maxBar:400 }
+    ];
+
+    let chartInstances = {};
+
+    function getStatus(v, low, high) {
+      if (v < low)   return { level:"LOW",    cls:"status-low"    };
+      if (v <= high) return { level:"NORMAL", cls:"status-medium" };
+      return                { level:"HIGH",   cls:"status-high"   };
+    }
+
+    function getFertilizerTip(name, level, value, unit) {
+      if (name.includes("Nitrogen")) {
+        if (level === "LOW")  return `🟢 Nitrogen LOW (${value} ${unit}) — Apply Urea or Ammonium Nitrate immediately.`;
+        if (level === "HIGH") return `🟢 Nitrogen HIGH (${value} ${unit}) — Reduce nitrogen fertilizer. Risk of lodging.`;
+      }
+      if (name.includes("Phosphorus")) {
+        if (level === "LOW")  return `🟠 Phosphorus LOW (${value} ${unit}) — Apply DAP or SSP fertilizer.`;
+        if (level === "HIGH") return `🟠 Phosphorus HIGH (${value} ${unit}) — Stop phosphate application.`;
+      }
+      if (name.includes("Potassium")) {
+        if (level === "LOW")  return `🟣 Potassium LOW (${value} ${unit}) — Apply MOP (Muriate of Potash).`;
+        if (level === "HIGH") return `🟣 Potassium HIGH (${value} ${unit}) — Reduce potassium fertilizer input.`;
+      }
+      return null;
+    }
+
+    /* ========== INIT CARDS ========== */
+    function initCards() {
+      const metricRow = document.getElementById("metricRow");
+      const chartGrid = document.getElementById("chartGrid");
+      metricRow.innerHTML = "";
+      chartGrid.innerHTML = "";
+
+      sensors.forEach(s => {
+        const card = document.createElement("div");
+        card.className = `metric-card ${s.color}`;
+        card.innerHTML = `
+          <div class="metric-icon">${s.icon}</div>
+          <div class="metric-label">${s.name}</div>
+          <div>
+            <span class="metric-value" id="val-${s.id}">--</span>
+            <span class="metric-unit">${s.unit}</span>
+          </div>
+          <div><span class="metric-status status-medium" id="badge-${s.id}">LOADING</span></div>
+        `;
+        metricRow.appendChild(card);
+
+        const cc = document.createElement("div");
+        cc.className = "chart-card";
+        cc.innerHTML = `
+          <h4>${s.icon} ${s.name}
+            <span style="margin-left:auto;font-size:11px;color:#a5c97a">${s.unit}</span>
+          </h4>
+          <canvas id="chart-${s.id}" height="130"></canvas>
+        `;
+        chartGrid.appendChild(cc);
+      });
+    }
+
+    /* ========== FETCH & RENDER ========== */
+    async function fetchAndRender() {
+      const statusBar = document.getElementById("statusBar");
+      try {
+        const res   = await fetch(API_URL);
+        const json  = await res.json();
+        const feeds = json.feeds;
+
+        const labels = feeds.map(f =>
+          new Date(f.created_at).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })
+        );
+
+        const recList = document.getElementById("recommendationList");
+        recList.innerHTML = "";
+        let allOk = true;
+
+        const gradColors = {
+          green:  ["rgba(76,175,80,0.5)",  "rgba(76,175,80,0.03)"  ],
+          orange: ["rgba(255,152,0,0.5)",  "rgba(255,152,0,0.03)"  ],
+          purple: ["rgba(156,39,176,0.5)", "rgba(156,39,176,0.03)" ]
+        };
+
+        sensors.forEach(s => {
+          const data   = feeds.map(f => parseFloat(f[s.field]) || 0);
+          const latest = data[data.length - 1];
+          const status = getStatus(latest, s.low, s.high);
+
+          const valEl   = document.getElementById(`val-${s.id}`);
+          const badgeEl = document.getElementById(`badge-${s.id}`);
+          if (valEl)   valEl.textContent = latest.toFixed(1);
+          if (badgeEl) { badgeEl.textContent = status.level; badgeEl.className = `metric-status ${status.cls}`; }
+
+          const pct = Math.min(100, (latest / s.maxBar) * 100);
+          if (s.id === "nitrogen")   {
+            document.getElementById("barN").style.width    = pct + "%";
+            document.getElementById("barNVal").textContent = latest.toFixed(1) + " mg/kg";
+          }
+          if (s.id === "phosphorus") {
+            document.getElementById("barP").style.width    = pct + "%";
+            document.getElementById("barPVal").textContent = latest.toFixed(1) + " mg/kg";
+          }
+          if (s.id === "potassium")  {
+            document.getElementById("barK").style.width    = pct + "%";
+            document.getElementById("barKVal").textContent = latest.toFixed(1) + " mg/kg";
+          }
+
+          const [c1, c2] = gradColors[s.color] || gradColors.green;
+
+          if (chartInstances[s.id]) {
+            chartInstances[s.id].data.labels           = labels;
+            chartInstances[s.id].data.datasets[0].data = data;
+            chartInstances[s.id].update();
+          } else {
+            const ctx = document.getElementById(`chart-${s.id}`);
+            if (!ctx) return;
+            const grad = ctx.getContext('2d').createLinearGradient(0, 0, 0, 130);
+            grad.addColorStop(0, c1);
+            grad.addColorStop(1, c2);
+
+            chartInstances[s.id] = new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [{
+                  data,
+                  borderColor: c1,
+                  backgroundColor: grad,
+                  tension: 0.4,
+                  fill: true,
+                  pointRadius: 4,
+                  pointBackgroundColor: c1,
+                  borderWidth: 2.5
+                }]
+              },
+              options: {
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    backgroundColor: '#ffffff',
+                    titleColor: '#1b5e20',
+                    bodyColor: '#558b2f',
+                    borderColor: '#dcedc8',
+                    borderWidth: 1,
+                    padding: 10,
+                    cornerRadius: 8
+                  }
+                },
+                scales: {
+                  x: {
+                    ticks: { color:'#a5c97a', font:{ size:10 } },
+                    grid:  { color:'rgba(76,175,80,0.08)' }
+                  },
+                  y: {
+                    ticks: { color:'#a5c97a', font:{ size:10 } },
+                    grid:  { color:'rgba(76,175,80,0.08)' }
+                  }
+                }
+              }
+            });
+          }
+
+          if (status.level !== "NORMAL") {
+            allOk = false;
+            const tip = getFertilizerTip(s.name, status.level, latest.toFixed(1), s.unit);
+            if (tip) {
+              const li = document.createElement("li");
+              li.className   = status.level === "HIGH" ? "danger" : "";
+              li.textContent = tip;
+              recList.appendChild(li);
+            }
+          }
+        });
+
+        if (allOk) {
+          const li = document.createElement("li");
+          li.className   = "ok";
+          li.textContent = "✅ NPK levels are balanced. No fertilizer action needed.";
+          recList.appendChild(li);
+        }
+
+        const now = new Date().toLocaleTimeString();
+        statusBar.textContent = `✅ Updated: ${now}`;
+        statusBar.style.color = "#dcedc8";
+
+      } catch (err) {
+        statusBar.textContent = "❌ Fetch failed. Check API Key.";
+        statusBar.style.color = "#ef9a9a";
+        console.error(err);
+      }
+
+      setTimeout(fetchAndRender, REFRESH_MS);
+    }
+
+    function initDashboard() {
+      initCards();
+      fetchAndRender();
+    }
+  </script>
+
+</body>
+</html>
